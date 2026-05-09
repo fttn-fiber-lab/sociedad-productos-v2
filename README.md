@@ -1,5 +1,7 @@
 # Sociedad Gastronómica · Web de productos v2
 
+Web para gestión de productos de una sociedad gastronómica con login y exportación Excel.
+
 ## Incluye
 - Alta de productos
 - Edición de productos
@@ -41,6 +43,7 @@ Entra con esas credenciales y cambia la contraseña cuanto antes.
 ## Estructura
 - `app.py` → servidor web y API
 - `static/index.html` → interfaz
+- `static/login.html` → login
 - `static/logo.svg` → logo
 - `uploads/` → imágenes subidas
 - `data/products.json` → datos guardados
@@ -48,8 +51,4 @@ Entra con esas credenciales y cambia la contraseña cuanto antes.
 - `data/initial_admin_credentials.txt` → credenciales iniciales del admin
 
 ## Nota
-El Excel exporta los datos y la ruta de la imagen. Si luego quieres, te hago una v3 con:
-- incrustar miniaturas dentro del Excel real `.xlsx`
-- login de usuarios
-- base de datos SQLite
-- categorías editables desde la propia web
+El Excel exporta los datos y la ruta de la imagen.
