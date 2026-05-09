@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sociedad Gastronómica · Productos v2</title>
+  <style>
+    :root { --bg:#f5f7fb; --card:#fff; --line:#e5e7eb; --text:#172033; --muted:#6b7280; --brand:#0f766e; --brand2:#14b8a6; --soft:#ecfdf5; --danger:#b91c1c; --dangerSoft:#fee2e2; --shadow:0 12px 30px rgba(2,6,23,.08); }
+    *{box-sizing:border-box} body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+    .container{max-width:1320px;margin:0 auto;padding:24px}.header{display:flex;justify-content:space-between;gap:18px;align-items:flex-start;margin-bottom:24px}.header-left{display:flex;gap:18px;align-items:center}.header img{width:72px;height:72px;border-radius:20px;box-shadow:var(--shadow)}.header h1{margin:0 0 6px;font-size:clamp(28px,4vw,42px)}.header p{margin:0;color:var(--muted)}
+    .userbox{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;box-shadow:var(--shadow);min-width:240px}.userbox .top{font-weight:800}.userbox .meta{color:var(--muted);font-size:14px;margin:4px 0 10px}.userbox .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .layout{display:grid;grid-template-columns:400px 1fr;gap:22px;align-items:start}.stack{display:grid;gap:22px}.card{background:var(--card);border:1px solid var(--line);border-radius:22px;box-shadow:var(--shadow);padding:20px}
+    h2{margin:0 0 14px}.field{margin-bottom:14px}label{display:block;font-weight:700;margin-bottom:6px}input,textarea,select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font:inherit;background:#fff}textarea{min-height:100px;resize:vertical}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}.actions,.toolbar,.kpis{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.toolbar{justify-content:space-between;margin-bottom:14px}.pill{background:var(--soft);color:var(--brand);border-radius:999px;padding:8px 12px;font-size:14px;font-weight:800}
+    button,a.button-link{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}.primary{background:var(--brand);color:#fff}.secondary{background:#eafffb;color:var(--brand)}.danger{background:var(--dangerSoft);color:var(--danger)}.ghost{background:#f3f4f6;color:var(--text)}
+    .status{min-height:20px;margin-top:8px;color:var(--muted);font-size:14px}.filters{display:grid;grid-template-columns:1.2fr .8fr .7fr;gap:12px;margin-bottom:16px}.table-wrap{overflow:auto;border:1px solid var(--line);border-radius:16px}table{width:100%;min-width:980px;border-collapse:collapse;background:#fff}th,td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{background:#f8fafc;font-size:14px}td img{width:76px;height:76px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}.price{font-weight:800;white-space:nowrap}.muted{color:var(--muted);font-size:13px}.empty{text-align:center;padding:28px;color:var(--muted)}.preview{margin-top:8px;max-width:100%;display:none;border-radius:14px;border:1px solid var(--line)}
+    .user-list{display:grid;gap:10px}.user-item{border:1px solid var(--line);border-radius:14px;padding:12px}.user-item strong{display:block}.tag{display:inline-block;font-size:12px;font-weight:800;border-radius:999px;padding:4px 8px;background:#eff6ff;color:#1d4ed8;margin-right:6px}.tag.admin{background:#fef3c7;color:#92400e}.tag.off{background:#f3f4f6;color:#6b7280}
+    @media (max-width:1024px){.layout{grid-template-columns:1fr}.header{flex-direction:column}} @media (max-width:720px){.filters,.row{grid-template-columns:1fr}.header-left{align-items:flex-start}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <img src="/logo.svg" alt="Logo sociedad gastronómica">
+        <div>
+          <h1>Productos · Sociedad Gastronómica</h1>
+          <p>Acceso protegido con usuarios, gestión de productos e imágenes guardadas en servidor.</p>
+        </div>
+      </div>
+      <div class="userbox">
+        <div class="top" id="currentUserName">Cargando usuario...</div>
+        <div class="meta" id="currentUserMeta"></div>
+        <div class="actions">
+          <a class="ghost button-link" href="/logout">Salir</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="layout">
+      <div class="stack">
+        <section class="card">
+          <h2 id="formTitle">Nuevo producto</h2>
+          <form id="productForm">
+            <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required></div>
+            <div class="field"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" required></textarea></div>
+            <div class="row">
+              <div class="field"><label for="precio">Precio (€)</label><input id="precio" name="precio" type="number" min="0" step="0.01" required></div>
+              <div class="field"><label for="familia">Familia</label><select id="familia" name="familia" required></select></div>
+            </div>
+            <div class="field">
+              <label for="imagen">Imagen</label>
+              <input id="imagen" name="imagen" type="file" accept="image/*">
+              <img id="preview" class="preview" alt="Vista previa">
+              <div class="muted">En edición solo reemplaza la imagen si subes una nueva.</div>
+            </div>
+            <div class="actions">
+              <button class="primary" type="submit" id="submitBtn">Guardar producto</button>
+              <button class="secondary" type="button" id="cancelEditBtn" style="display:none;">Cancelar edición</button>
+              <button class="ghost" type="reset">Limpiar</button>
+            </div>
+            <div class="status" id="formStatus"></div>
+          </form>
+        </section>
+
+        <section class="card" id="usersCard" style="display:none;">
+          <div class="toolbar"><h2 style="margin:0;">Usuarios</h2><span class="pill" id="usersCount">0 usuarios</span></div>
+          <form id="userForm">
+            <div class="row">
+              <div class="field"><label for="newUsername">Usuario</label><input id="newUsername" name="username" required></div>
+              <div class="field"><label for="newName">Nombre</label><input id="newName" name="name" required></div>
+            </div>
+            <div class="row">
+              <div class="field"><label for="newPassword">Contraseña</label><input id="newPassword" name="password" type="text" required></div>
+              <div class="field"><label for="newRole">Rol</label><select id="newRole" name="role"><option value="editor">Editor</option><option value="admin">Admin</option></select></div>
+            </div>
+            <div class="actions"><button class="primary" type="submit">Crear usuario</button></div>
+            <div class="status" id="userStatus"></div>
+          </form>
+          <hr style="border:none;border-top:1px solid var(--line);margin:18px 0">
+          <div class="user-list" id="userList"></div>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="toolbar">
+          <div><h2 style="margin:0 0 6px;">Listado</h2><div class="kpis"><span class="pill" id="countPill">0 productos</span><span class="pill" id="familiesPill">0 familias</span></div></div>
+          <div class="actions"><a class="button-link primary" href="/export.xls">Exportar Excel</a></div>
+        </div>
+        <div class="filters">
+          <input id="searchInput" placeholder="Buscar por nombre o descripción">
+          <select id="familyFilter"><option value="">Todas las familias</option></select>
+          <select id="sortFilter"><option value="newest">Más recientes</option><option value="name">Nombre A-Z</option><option value="priceAsc">Precio ↑</option><option value="priceDesc">Precio ↓</option></select>
+        </div>
+        <div class="table-wrap"><table><thead><tr><th>Imagen</th><th>Producto</th><th>Descripción</th><th>Familia</th><th>Precio</th><th>Acciones</th></tr></thead><tbody id="tableBody"><tr><td colspan="6" class="empty">Cargando productos...</td></tr></tbody></table></div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const state = { products: [], families: [], users: [], editingId: null, session: null };
+    const form = document.getElementById('productForm');
+    const formStatus = document.getElementById('formStatus');
+    const tableBody = document.getElementById('tableBody');
+    const familySelect = document.getElementById('familia');
+    const familyFilter = document.getElementById('familyFilter');
+    const searchInput = document.getElementById('searchInput');
+    const sortFilter = document.getElementById('sortFilter');
+    const countPill = document.getElementById('countPill');
+    const familiesPill = document.getElementById('familiesPill');
+    const preview = document.getElementById('preview');
+    const formTitle = document.getElementById('formTitle');
+    const submitBtn = document.getElementById('submitBtn');
+    const cancelEditBtn = document.getElementById('cancelEditBtn');
+    const imageInput = document.getElementById('imagen');
+
+    imageInput.addEventListener('change', () => {
+      const file = imageInput.files[0];
+      if (!file) { preview.style.display='none'; preview.src=''; return; }
+      preview.src = URL.createObjectURL(file); preview.style.display='block';
+    });
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(form);
+      const editing = Boolean(state.editingId);
+      if (!editing && !imageInput.files[0]) return setStatus('La imagen es obligatoria al crear.', true);
+      const res = await fetch(editing ? `/api/products/${state.editingId}` : '/api/products', { method:'POST', body:fd });
+      const data = await res.json();
+      if (!res.ok) return setStatus(data.error || 'Error guardando producto.', true);
+      resetForm(); await loadProducts(); setStatus(editing ? 'Producto actualizado.' : 'Producto creado.');
+    });
+
+    cancelEditBtn.addEventListener('click', resetForm);
+    searchInput.addEventListener('input', renderTable); familyFilter.addEventListener('change', renderTable); sortFilter.addEventListener('change', renderTable);
+
+    document.getElementById('userForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData(e.target);
+      const res = await fetch('/api/users', { method:'POST', body:fd });
+      const data = await res.json();
+      const status = document.getElementById('userStatus');
+      if (!res.ok) { status.textContent = data.error || 'No se pudo crear el usuario.'; status.style.color = '#b91c1c'; return; }
+      e.target.reset(); status.textContent = 'Usuario creado.'; status.style.color = '#6b7280'; await loadUsers();
+    });
+
+    async function init() {
+      const sessionRes = await fetch('/api/session');
+      const sessionData = await sessionRes.json();
+      if (!sessionData.authenticated) { location.href = '/login'; return; }
+      state.session = sessionData.user;
+      renderSession();
+      await loadProducts();
+      if (state.session.role === 'admin') {
+        document.getElementById('usersCard').style.display = 'block';
+        await loadUsers();
+      }
+    }
+
+    function renderSession() {
+      document.getElementById('currentUserName').textContent = state.session.name;
+      document.getElementById('currentUserMeta').textContent = `${state.session.username} · ${state.session.role}`;
+    }
+
+    async function loadProducts() {
+      const res = await fetch('/api/products');
+      const data = await res.json();
+      state.products = data.products || []; state.families = data.families || [];
+      fillFamilies(); renderTable();
+    }
+
+    async function loadUsers() {
+      const res = await fetch('/api/users');
+      const data = await res.json();
+      state.users = data.users || [];
+      document.getElementById('usersCount').textContent = `${state.users.length} usuarios`;
+      renderUsers();
+    }
+
+    function fillFamilies() {
+      const options = state.families.map(f => `<option value="${escapeHtml(f)}">${escapeHtml(f)}</option>`).join('');
+      familySelect.innerHTML = '<option value="">Selecciona familia</option>' + options;
+      const current = familyFilter.value; familyFilter.innerHTML = '<option value="">Todas las familias</option>' + options; familyFilter.value = current;
+      familiesPill.textContent = `${state.families.length} familias`;
+    }
+
+    function renderTable() {
+      const q = searchInput.value.trim().toLowerCase(); const fam = familyFilter.value;
+      let items = state.products.filter(p => (!q || `${p.nombre} ${p.descripcion}`.toLowerCase().includes(q)) && (!fam || p.familia === fam));
+      switch (sortFilter.value) { case 'name': items.sort((a,b)=>a.nombre.localeCompare(b.nombre,'es')); break; case 'priceAsc': items.sort((a,b)=>a.precio-b.precio); break; case 'priceDesc': items.sort((a,b)=>b.precio-a.precio); break; default: items.sort((a,b)=>(b.creado||'').localeCompare(a.creado||'')); }
+      countPill.textContent = `${items.length} producto${items.length===1?'':'s'}`;
+      if (!items.length) { tableBody.innerHTML = '<tr><td colspan="6" class="empty">No hay productos con esos filtros.</td></tr>'; return; }
+      tableBody.innerHTML = items.map(p => `<tr><td><img src="${p.imagen_url}" alt="${escapeHtml(p.nombre)}"></td><td><strong>${escapeHtml(p.nombre)}</strong><div class="muted">${escapeHtml(p.imagen_nombre)}</div></td><td>${escapeHtml(p.descripcion)}</td><td>${escapeHtml(p.familia)}</td><td class="price">${formatPrice(p.precio)}</td><td><div class="actions"><button class="secondary" type="button" onclick="editProduct('${p.id}')">Editar</button><button class="danger" type="button" onclick="deleteProduct('${p.id}')">Eliminar</button></div></td></tr>`).join('');
+    }
+
+    function renderUsers() {
+      const wrap = document.getElementById('userList');
+      if (!state.users.length) { wrap.innerHTML = '<div class="empty">No hay usuarios.</div>'; return; }
+      wrap.innerHTML = state.users.map(u => `<div class="user-item"><strong>${escapeHtml(u.name)}</strong><div class="muted">${escapeHtml(u.username)}</div><div style="margin:8px 0"><span class="tag ${u.role==='admin'?'admin':''}">${u.role}</span><span class="tag ${u.active?'':'off'}">${u.active?'activo':'inactivo'}</span></div><div class="actions"><button class="secondary" type="button" onclick="resetPassword('${u.id}','${escapeJs(u.username)}')">Cambiar clave</button><button class="ghost" type="button" onclick="toggleUser('${u.id}')">${u.active?'Desactivar':'Activar'}</button><button class="danger" type="button" onclick="deleteUser('${u.id}','${escapeJs(u.username)}')">Borrar</button></div></div>`).join('');
+    }
+
+    window.editProduct = function(id) {
+      const p = state.products.find(x => x.id === id); if (!p) return;
+      state.editingId = id; formTitle.textContent = 'Editar producto'; submitBtn.textContent = 'Guardar cambios'; cancelEditBtn.style.display = 'inline-block';
+      nombre.value = p.nombre; descripcion.value = p.descripcion; precio.value = p.precio; familia.value = p.familia; preview.src = p.imagen_url; preview.style.display = 'block'; setStatus(`Editando: ${p.nombre}`); scrollTo({top:0,behavior:'smooth'});
+    }
+
+    window.deleteProduct = async function(id) {
+      const p = state.products.find(x => x.id === id); if (!p || !confirm(`¿Eliminar ${p.nombre}?`)) return;
+      const res = await fetch(`/api/products/${id}/delete`, { method:'POST' }); const data = await res.json(); if (!res.ok) return setStatus(data.error || 'No se pudo eliminar.', true);
+      if (state.editingId === id) resetForm(); await loadProducts(); setStatus('Producto eliminado.');
+    }
+
+    window.resetPassword = async function(id, username) {
+      const pwd = prompt(`Nueva contraseña para ${username}:`); if (!pwd) return;
+      const fd = new FormData(); fd.append('password', pwd);
+      const res = await fetch(`/api/users/${id}/password`, { method:'POST', body:fd }); const data = await res.json();
+      const status = document.getElementById('userStatus'); status.textContent = res.ok ? 'Contraseña actualizada.' : (data.error || 'No se pudo cambiar la contraseña.'); status.style.color = res.ok ? '#6b7280' : '#b91c1c';
+    }
+
+    window.toggleUser = async function(id) {
+      const res = await fetch(`/api/users/${id}/toggle`, { method:'POST', body:new FormData() }); const data = await res.json();
+      const status = document.getElementById('userStatus'); status.textContent = res.ok ? 'Estado de usuario actualizado.' : (data.error || 'No se pudo cambiar el estado.'); status.style.color = res.ok ? '#6b7280' : '#b91c1c'; if (res.ok) await loadUsers();
+    }
+
+    window.deleteUser = async function(id, username) {
+      if (!confirm(`¿Borrar el usuario ${username}?`)) return;
+      const res = await fetch(`/api/users/${id}/delete`, { method:'POST', body:new FormData() }); const data = await res.json();
+      const status = document.getElementById('userStatus'); status.textContent = res.ok ? 'Usuario borrado.' : (data.error || 'No se pudo borrar.'); status.style.color = res.ok ? '#6b7280' : '#b91c1c'; if (res.ok) await loadUsers();
+    }
+
+    function resetForm() { state.editingId = null; form.reset(); formTitle.textContent='Nuevo producto'; submitBtn.textContent='Guardar producto'; cancelEditBtn.style.display='none'; preview.src=''; preview.style.display='none'; setStatus(''); }
+    function setStatus(msg, error=false) { formStatus.textContent=msg; formStatus.style.color=error?'#b91c1c':'#6b7280'; }
+    function formatPrice(v) { return new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR'}).format(v||0); }
+    function escapeHtml(text) { return String(text).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;').replaceAll("'",'&#39;'); }
+    function escapeJs(text) { return String(text).replaceAll('\\','\\\\').replaceAll("'","\\'"); }
+    init();
+  </script>
+</body>
+</html>

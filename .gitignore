@@ -1,0 +1,5 @@
+data/users.json
+data/initial_admin_credentials.txt
+uploads/
+__pycache__/
+*.pyc
