@@ -24,7 +24,7 @@ STATIC_DIR = BASE_DIR / 'static'
 DB_FILE = DATA_DIR / 'products.json'
 USERS_FILE = DATA_DIR / 'users.json'
 CREDS_FILE = DATA_DIR / 'initial_admin_credentials.txt'
-HOST = '127.0.0.1'
+HOST = '0.0.0.0'
 PORT = 8766
 SESSION_COOKIE = 'sg_session'
 SESSION_TTL_SECONDS = 60 * 60 * 12
@@ -415,17 +415,25 @@ class Handler(BaseHTTPRequestHandler):
         if isinstance(form, tuple):
             return self.json_response({'error': form[1]}, status=400)
         products = load_products()
-        image_info = self.save_uploaded_file(form['imagen']) if 'imagen' in form else None
-        if not image_info:
-            return self.json_response({'error': 'La imagen es obligatoria.'}, status=400)
+        # Required fields: nombre, precio, familia
+        nombre = form.getfirst('nombre', '').strip()
+        familia = form.getfirst('familia', '').strip()
+        precio_raw = form.getfirst('precio', '')
+        if not nombre or not familia or precio_raw.strip() == '':
+            return self.json_response({'error': 'Faltan campos obligatorios: nombre, precio y/o familia.'}, status=400)
+        try:
+            precio = float(precio_raw)
+        except Exception:
+            return self.json_response({'error': 'Precio inválido.'}, status=400)
+        image_info = self.save_uploaded_file(form['imagen']) if 'imagen' in form and getattr(form.get('imagen'), 'filename', None) else None
         product = {
             'id': uuid4().hex,
-            'nombre': form.getfirst('nombre', '').strip(),
+            'nombre': nombre,
             'descripcion': form.getfirst('descripcion', '').strip(),
-            'familia': form.getfirst('familia', '').strip(),
-            'precio': float(form.getfirst('precio', '0') or 0),
-            'imagen_nombre': image_info['filename'],
-            'imagen_url': image_info['url'],
+            'familia': familia,
+            'precio': precio,
+            'imagen_nombre': image_info['filename'] if image_info else '',
+            'imagen_url': image_info['url'] if image_info else '',
             'creado': now_iso(),
             'actualizado': now_iso(),
         }
@@ -441,15 +449,27 @@ class Handler(BaseHTTPRequestHandler):
         product = next((p for p in products if p['id'] == product_id), None)
         if not product:
             return self.json_response({'error': 'Producto no encontrado.'}, status=404)
-        product['nombre'] = form.getfirst('nombre', '').strip()
+        # Update required fields: nombre, familia, precio (imagen optional)
+        nombre = form.getfirst('nombre', '').strip()
+        familia = form.getfirst('familia', '').strip()
+        precio_raw = form.getfirst('precio', '')
+        if not nombre or not familia or precio_raw.strip() == '':
+            return self.json_response({'error': 'Faltan campos obligatorios: nombre, precio y/o familia.'}, status=400)
+        try:
+            precio = float(precio_raw)
+        except Exception:
+            return self.json_response({'error': 'Precio inválido.'}, status=400)
+        product['nombre'] = nombre
         product['descripcion'] = form.getfirst('descripcion', '').strip()
-        product['familia'] = form.getfirst('familia', '').strip()
-        product['precio'] = float(form.getfirst('precio', '0') or 0)
+        product['familia'] = familia
+        product['precio'] = precio
         image_field = form.get('imagen')
         if getattr(image_field, 'filename', None):
-            old_path = UPLOAD_DIR / Path(product['imagen_url']).name
-            if old_path.exists():
-                old_path.unlink()
+            # remove old image if exists
+            if product.get('imagen_url'):
+                old_path = UPLOAD_DIR / Path(product['imagen_url']).name
+                if old_path.exists() and old_path.is_file():
+                    old_path.unlink()
             image_info = self.save_uploaded_file(image_field)
             product['imagen_nombre'] = image_info['filename']
             product['imagen_url'] = image_info['url']
@@ -468,9 +488,12 @@ class Handler(BaseHTTPRequestHandler):
                 remaining.append(p)
         if not removed:
             return self.json_response({'error': 'Producto no encontrado.'}, status=404)
-        img = UPLOAD_DIR / Path(removed['imagen_url']).name
-        if img.exists():
-            img.unlink()
+        # Remove uploaded image if exists and is a file (be defensive)
+        imagen_url = removed.get('imagen_url','')
+        if imagen_url:
+            candidate = UPLOAD_DIR / Path(imagen_url).name
+            if candidate.exists() and candidate.is_file():
+                candidate.unlink()
         save_products(remaining)
         return self.json_response({'ok': True})
 

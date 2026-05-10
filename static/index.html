@@ -43,16 +43,16 @@
           <h2 id="formTitle">Nuevo producto</h2>
           <form id="productForm">
             <div class="field"><label for="nombre">Nombre</label><input id="nombre" name="nombre" required></div>
-            <div class="field"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" required></textarea></div>
+            <div class="field"><label for="descripcion">Descripción</label><textarea id="descripcion" name="descripcion"></textarea></div>
             <div class="row">
               <div class="field"><label for="precio">Precio (€)</label><input id="precio" name="precio" type="number" min="0" step="0.01" required></div>
               <div class="field"><label for="familia">Familia</label><select id="familia" name="familia" required></select></div>
             </div>
             <div class="field">
-              <label for="imagen">Imagen</label>
+              <label for="imagen">Imagen (opcional)</label>
               <input id="imagen" name="imagen" type="file" accept="image/*">
               <img id="preview" class="preview" alt="Vista previa">
-              <div class="muted">En edición solo reemplaza la imagen si subes una nueva.</div>
+              <div class="muted">Imagen opcional: al crear no es obligatoria; en edición solo se reemplaza si subes una nueva.</div>
             </div>
             <div class="actions">
               <button class="primary" type="submit" id="submitBtn">Guardar producto</button>
@@ -124,7 +124,11 @@
       e.preventDefault();
       const fd = new FormData(form);
       const editing = Boolean(state.editingId);
-      if (!editing && !imageInput.files[0]) return setStatus('La imagen es obligatoria al crear.', true);
+      // validate required fields: nombre, precio, familia
+      const nombreVal = fd.get('nombre')?.trim();
+      const familiaVal = fd.get('familia')?.trim();
+      const precioVal = fd.get('precio')?.trim();
+      if (!nombreVal || !familiaVal || precioVal === '') return setStatus('Faltan campos obligatorios: nombre, precio o familia.', true);
       const res = await fetch(editing ? `/api/products/${state.editingId}` : '/api/products', { method:'POST', body:fd });
       const data = await res.json();
       if (!res.ok) return setStatus(data.error || 'Error guardando producto.', true);

@@ -1,1 +1,57 @@
-[]
+[
+  {
+    "id": "d011c879b035484ba6d956d4d36edd1e",
+    "nombre": "taper",
+    "descripcion": "",
+    "familia": "Otros",
+    "precio": 0.5,
+    "imagen_nombre": "taper.jpeg",
+    "imagen_url": "/uploads/taper-498e3a25.jpeg",
+    "creado": "2026-05-10T18:59:36",
+    "actualizado": "2026-05-10T18:59:36"
+  },
+  {
+    "id": "2948147e74cd49399956dcf26713f3de",
+    "nombre": "Plancha",
+    "descripcion": "",
+    "familia": "Otros",
+    "precio": 1.5,
+    "imagen_nombre": "plancha.jpeg",
+    "imagen_url": "/uploads/plancha-e7efca0a.jpeg",
+    "creado": "2026-05-10T18:56:44",
+    "actualizado": "2026-05-10T18:56:44"
+  },
+  {
+    "id": "8f2e7b568d9742d8ae68804f1c32b065",
+    "nombre": "Limpieza 1-20",
+    "descripcion": "",
+    "familia": "Limpieza",
+    "precio": 30.0,
+    "imagen_nombre": "descarga.png",
+    "imagen_url": "/uploads/descarga-b5b3c96a.png",
+    "creado": "2026-05-10T18:52:18",
+    "actualizado": "2026-05-10T18:52:30"
+  },
+  {
+    "id": "3dbf2ad50ccb41feb3cb75b7aec9dee5",
+    "nombre": "Limpieza +1",
+    "descripcion": "",
+    "familia": "Limpieza",
+    "precio": 2.0,
+    "imagen_nombre": "dibujos-animados-escoba_119631-536.avif",
+    "imagen_url": "/uploads/dibujos-animados-escoba-119631-536-db3e74ef.avif",
+    "creado": "2026-05-09T22:43:12",
+    "actualizado": "2026-05-10T18:50:46"
+  },
+  {
+    "id": "f6d7fea10d0d42f6a8da2a98fbd60c96",
+    "nombre": "Comensal",
+    "descripcion": "",
+    "familia": "Otros",
+    "precio": 1.5,
+    "imagen_nombre": "comensal.png",
+    "imagen_url": "/uploads/comensal-cbdddb14.png",
+    "creado": "2026-05-09T22:41:58",
+    "actualizado": "2026-05-10T18:54:33"
+  }
+]
